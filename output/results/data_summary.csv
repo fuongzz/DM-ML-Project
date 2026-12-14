@@ -1,0 +1,4 @@
+﻿tap,so_tstd,so_cap,uv_it_nhat,uv_trung_vi,uv_nhieu_nhat
+train,400,109487,250,272.0,307
+dev,100,27546,254,271.5,318
+test,200,56171,259,277.0,325

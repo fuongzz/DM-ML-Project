@@ -62,155 +62,174 @@ Nếu thời gian chỉ có 4 tuần, nhóm gộp các bước chuẩn bị và 
 quy trình cùng các mốc so sánh. Nếu có 7–8 tuần, thời gian bổ sung dành cho xử lý phát sinh, phân tích kết quả và luyện trình bày.
 Mốc báo cáo tiến độ sẽ được điều chỉnh theo hạn nộp thực tế của giảng viên, sử dụng các kết quả đã hoàn thành tại thời điểm nộp.
 
-## Trạng thái hiện tại
+## Trạng thái hoàn thiện
 
-**Đã hoàn thiện bộ dữ liệu mô phỏng v1 và thí nghiệm ML ban đầu ngày 23/11/2026.** Bộ sinh chạy độc lập, không đọc dữ liệu
-thật; notebook đã được chuyển thành quy trình có thể chạy từ bản clone public. Test T10 chưa được đánh giá mô hình.
+**Hoàn thiện thí nghiệm cuối ngày 13/12/2026.** Bộ sinh v1 và luật nhãn giữ nguyên; đã bổ sung ablation bỏ văn bản,
+POC + LambdaRank, đánh giá test một lượt, phân tích lỗi và demo đề xuất từ mô hình lưu. Toàn bộ kết quả là **mô phỏng**.
+Mô hình học xấp xỉ luật tạo nhãn; không coi con số dưới đây là độ chính xác chọn TSSS hoặc định giá thực tế.
 
-[Đo — `python -m src.data` và `python -m src.experiment`] Dữ liệu có 700 TSTĐ, kho dùng chung 5.000 tài sản và 2.800 dòng hồ sơ.
-Train có 109.487 cặp, dev có 27.546 cặp; mỗi nhóm đúng ba nhãn dương, không có cặp trùng hoặc giá trị thiếu.
-Đây là dữ liệu mô phỏng, không phải lựa chọn thực tế của chuyên viên.
+[Đo — `src/final_experiment.py`, 200 TSTĐ test tháng 10/2026]
+
+| Phương án | Hit@3 (%) | NDCG@3 | APE trung vị (%) |
+|---|---:|---:|---:|
+| Ngẫu nhiên (seed 8) | 1,0 | 0,010 | 22,9 |
+| Luật đơn giản | 43,5 | 0,463 | 12,7 |
+| Lọc POC + luật đơn giản | 32,3 | 0,359 | 8,8 |
+| LambdaRank (7 đặc trưng, bỏ văn bản) | 34,2 | 0,351 | 7,7 |
+| Lọc POC + LambdaRank (8 đặc trưng) | 39,7 | 0,438 | 6,7 |
+| LambdaRank (8 đặc trưng) | 57,0 | 0,598 | 8,8 |
+
+LambdaRank 8 đặc trưng tìm đúng **342/600** lựa chọn gốc, luật đơn giản **261/600**: tăng **13,5 điểm phần trăm**;
+khoảng bootstrap ghép cặp 95% **[10,2; 17,0]** trên kho cố định. Mô hình đạt tiêu chí đặt trước: Hit hơn luật ít nhất 5 điểm,
+NDCG không thấp hơn và độ phủ ≥99%. Cả sáu cách có độ phủ đủ ba ứng viên 100% trên test; APE cùng tính trên 200 hồ sơ.
+Trần sau POC chỉ 49,2% (295/600 nhãn còn lại). Giá giả định chỉ phục vụ APE, không là đầu vào.
+
+- [Bảng kết quả và protocol](output/results/) có CSV tổng hợp, kết quả từng hồ sơ, top 3, khoảng bootstrap và mã băm.
+- [Báo cáo cuối kì PDF](output/pdf/Group18_Baocao.pdf), tối đa 25 trang theo yêu cầu môn học.
+- [Slide PDF](output/pdf/Group18_Slide.pdf), 12 slide; [ghi chú và thời lượng](output/results/presentation_notes.json) tổng 10 phút.
+- [Bản Word chỉnh sửa](output/docx/Group18_Baocao.docx). Chỉnh Word không tự đồng bộ lại script/PDF.
+- Báo cáo tiến độ và notebook 02 được giữ riêng, phản ánh kết quả dev ở thời điểm tiến độ.
 
 ## Cấu trúc và cách chạy
 
 ```text
-ML_Project/
-├── src/data.py                      sinh, kiểm tra, xuất/đọc dữ liệu và tạo đặc trưng
-├── src/experiment.py                baseline, metric và LambdaRank trên dev
-├── notebooks/01_thiet_ke_du_lieu.ipynb  quy trình chạy xuyên suốt
-├── tests/test_pipeline.py           kiểm tra bất biến dữ liệu và metric
-├── scripts/build_progress_report.py dựng PDF từ kết quả đã chạy
-├── scripts/package_submission.py    đóng gói bản nộp bằng danh sách cho phép
-├── data/gia_lap/                    CSV và manifest sinh ra, gitignore
-├── reports/progress/                kết quả, protocol, phiên bản thư viện, gitignore
-└── output/pdf/Group18_ProgressReport.pdf  báo cáo tiến độ 3 trang
+src/data.py                  bộ sinh CSV, lọc ứng viên, đặc trưng cặp và nhãn
+src/experiment.py            metric, baseline và thí nghiệm dev ban đầu
+src/final_experiment.py      đóng băng dev, test một lượt và cache kết quả
+src/predict.py               đề xuất tối đa 3 tài sản từ mô hình đã lưu
+notebooks/01_*.ipynb         thiết kế dữ liệu và quy trình ban đầu
+notebooks/02_*.ipynb         demo chứng minh bảng kết quả tiến độ trên dev
+notebooks/03_*.ipynb         thí nghiệm cuối, phân tích và demo đề xuất
+scripts/build_final_artifacts.py   dựng báo cáo Word/PDF và slide từ kết quả đã lưu
+scripts/package_submission.py     đóng gói theo danh sách cho phép
+tests/                      21 kiểm tra tự động
+data/gia_lap/               dữ liệu mô phỏng sinh từ code, gitignore
+reports/final/              mô hình, protocol, kết quả làm việc, gitignore
+output/results/             bản kết quả mô phỏng để công bố cùng mã nguồn
+output/pdf/, output/docx/   báo cáo và slide
 ```
 
-Dùng Python 3.11 trở lên (lần chạy hiện tại: Python 3.12). Từ thư mục repo:
+Môi trường đã kiểm chứng: **Python 3.12.16**, LightGBM 4.7.0, scikit-learn 1.9.0, pandas 3.0.5, NumPy 2.5.2.
+Từ thư mục gốc repo, với bản clone mới:
 
 ```bash
-python3 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-reproduce.txt
 python -m src.data
 python -m unittest discover -s tests -v
-python -m src.experiment
+python -m src.final_experiment --stage dev
+python -m src.final_experiment --stage test
+python -m src.predict --query-id SIM_TD_00401
 ```
 
-Hoặc mở notebook, chọn Python của `.venv` và **Run All**. Notebook không cần file doanh nghiệp hoặc kết nối mạng sau khi cài thư viện.
+Chỉ sinh CSV khi chưa có dữ liệu. Bản ZIP đã kèm dữ liệu mô phỏng, mô hình và cache cuối, có thể bỏ bước sinh dữ liệu.
+Sau khi có `reports/final/test_complete.json`, lệnh `--stage test` kiểm tra mã băm và **đọc kết quả cũ**, không gọi dự đoán
+hoặc đánh giá lại test. Không xoá marker, sửa nguồn đã đóng băng hoặc đổi seed để thử làm đẹp kết quả. Nếu một lượt chạy
+bị gián đoạn, code dừng để kiểm tra thay vì tự chạy lại. Các thí nghiệm mới cần tập holdout mới, không chọn cấu hình theo test này.
 
-Để dựng lại PDF và ZIP sau khi đã có kết quả:
+Hoặc mở **`notebooks/03_hoan_thien_va_danh_gia_cuoi_ki.ipynb`**, chọn kernel `.venv` và **Run All**. Notebook tự sinh CSV
+nếu chưa có, dùng cấu hình cố định, đọc cache khi có và in bảng cuối. Đã chạy từ kernel mới; marker và file kết quả test không đổi.
+Mọi notebook/code chạy độc lập với dữ liệu doanh nghiệp; không cần mạng sau khi cài thư viện.
+
+Notebook 01 giới thiệu dữ liệu; notebook 02 chạy rõ từng baseline và mô hình, tính lại công thức metric trên 100 hồ sơ dev,
+cell cuối có bảng báo cáo tiến độ. Notebook 03 dành cho phần hoàn thiện, không thay số dev cũ bằng số test.
+
+## Các tập dữ liệu và nhãn
+
+| Bảng | Số dòng | Ý nghĩa |
+|---|---:|---|
+| `tstd.csv` | 700 | Mỗi báo cáo một TSTĐ; có ngày hiệu lực và cột `Tập` |
+| `kho.csv` | 5.000 | Kho dùng chung, thuộc 1.667 báo cáo giả |
+| `gui.csv` | 2.800 | Mỗi hồ sơ STT 0 là TSTĐ, STT 1–3 là ba TSSS đã chọn mô phỏng |
+
+`gui.SO_BAO_CAO` nối với `tstd["Số báo cáo định giá"]`; mã ở STT 1–3 nối với `kho["Mã kho"]`.
+**STT khác nhãn y.** Với một cặp, y=1 nếu ứng viên thuộc ba lựa chọn của hồ sơ, còn lại y=0.
+Một nhóm xếp hạng gồm toàn bộ cặp của một TSTĐ; các dòng cùng nhóm nằm liên tiếp khi fit LightGBM.
+
+| Tập | Vai trò | TSTĐ | Thời gian 2026 | Số cặp | Nhãn dương |
+|---|---|---:|---|---:|---:|
+| Train | Học mô hình | 400 | Tháng 1–7 | 109.487 | 1.200 |
+| Dev | Phân tích trước khi mở test | 100 | Tháng 8–9 | 27.546 | 300 |
+| Test | Đánh giá cuối | 200 | Tháng 10 | 56.171 | 600 |
+
+Không chia ngẫu nhiên dòng cặp. TSTĐ/báo cáo tách biệt giữa các tập; kho dùng chung nên một mã ứng viên có thể xuất hiện ở
+nhiều nhóm/tập. Điều kiện hợp lệ luôn tính theo ngày của từng TSTĐ, không đưa dữ liệu tương lai vào ứng viên.
+
+**Tham số tổng hợp và giả định được phân biệt:**
+
+- Tham khảo phân vị tổng hợp đất ở HCM: diện tích P5/P25/P50/P75/P95 = 41/68,84/100/150/350 m²; mặt tiền theo nhóm diện tích;
+  tỷ lệ KC=0 khoảng 53,19%; phân vị KC dương và ngõ theo KC. Mốc đầy đủ trong `src/data.py` và manifest.
+- Giả định: diện tích hai đầu 20–600 m²; đuôi mặt tiền/ngõ 0,5×P5 và 1,5×P95; 10 xã giả × 5 đường lấy đều; đất ở, đ/m²;
+  ngày chọn đều theo cửa sổ; 16 mô tả tự viết. Không sao chép dòng thật, địa chỉ, toạ độ, liên hệ.
+- Giá hoàn toàn giả định: nền 20–65 triệu đ/m² theo xã giả, hệ số KC/ngõ/diện tích và nhiễu log độ lệch chuẩn 0,08, seed 30.
+- Seed thuộc tính 18–26; nhãn train/dev/test riêng 27/28/29. Không đổi bộ sinh v1 theo kết quả mô hình.
+
+Luật điểm nền sinh nhãn:
+
+```text
+2*cung_duong + cung_nhom_kc + ct_sim
++ 1/(1+dien_tich_lech) + 0.5/(1+mat_tien_lech) + 0.5/(1+ngo_lech)
++ 0.5/(1+kc_lech/100) + 0.25*(1-do_cu_ngay/365)
+```
+
+Cộng nhiễu Uniform(-0,5; 0,5), chọn top 3 trong tập ứng viên hợp lệ. Vì nhãn được sinh từ chính các thuộc tính đầu vào,
+ML đang học xấp xỉ luật được cài, không phải lựa chọn của chuyên viên thật. Nhãn 0 cũng không chứng minh ứng viên vô dụng.
+
+## Bộ lọc, đặc trưng và mô hình
+
+Ứng viên phải cùng tỉnh/xã/mục đích/đơn vị, ngày hiệu lực trong `[ngày TSTĐ − 365 ngày, ngày TSTĐ]`, khác báo cáo.
+Trần sau lọc cơ bản là 100% theo cách tạo nhãn. POC bổ sung cùng nhóm KC=0/dương và ngõ 0,7–1,5× TSTĐ.
+
+8 cột `FEATURES`: cùng đường, cùng nhóm KC, lệch tương đối diện tích/mặt tiền/ngõ (mẫu số là TSTĐ), lệch KC tuyệt đối (m),
+số ngày cũ và TF-IDF cosine của mô tả. TF-IDF chỉ fit mô tả TSTĐ train, unigram + bigram.
+Mã, số báo cáo, giá và điểm sinh nhãn không đi vào mô hình. API `recommend` không cần nhãn hoặc giá mục tiêu.
+
+LightGBM `objective="lambdarank"` (LambdaMART) học thứ tự trong nhóm; cấu hình cố định 300 cây, lr 0,05, 15 lá,
+min_child_samples=20, seed 8, 2 luồng. Không tuning, early stopping hay refit train+dev. Bỏ văn bản dùng cùng cấu hình 7 cột;
+POC + LambdaRank dùng cùng mô hình 8 cột, chỉ thay lọc trước top 3. Điểm xếp hạng không là xác suất hoặc đơn giá.
+
+## Cách đọc kết quả và giới hạn
+
+- **Hit@3** = số lựa chọn gốc nằm trong top 3 / (3 × số TSTĐ). Đây là định nghĩa dùng trong project, tương ứng recall@3
+  khi mỗi hồ sơ có đúng ba nhãn dương; không phải tỷ lệ hồ sơ có ít nhất một trúng.
+- **NDCG@3** dùng nhãn nhị phân và chiết khấu `1/log2(hạng+1)`, trung bình theo hồ sơ. Mốc lý tưởng giữ nguyên ba nhãn gốc
+  kể cả sau POC; hồ sơ lọc hết vẫn tính vào mẫu số với điểm 0.
+- **Trần** là tỷ lệ nhãn còn lại sau lọc; **độ phủ ≥3** là tỷ lệ hồ sơ có đủ ứng viên. Hai đại lượng khác nhau.
+- **APE** tính từ trung bình đơn giá ba TSSS so với đơn giá TSTĐ, lấy trung vị hồ sơ đủ ba đề xuất; chưa điều chỉnh nghiệp vụ.
+- Bootstrap 2.000 lần lấy lại hồ sơ ghép cặp trên dự đoán đã lưu (seed 20261213); khoảng có điều kiện theo kho cố định.
+
+Mô hình chính trúng ít nhất một ở 185/200 hồ sơ (92,5%), đủ cả ba ở 25/200 (12,5%). Bỏ văn bản giảm Hit 22,8 điểm phần trăm;
+lọc POC trên cùng mô hình giảm 17,3 điểm. POC + mô hình có APE tốt hơn (6,7%) nhưng Hit thấp hơn (39,7%) so với mô hình
+đầy đủ (APE 8,8%, Hit 57,0%). Hai chỉ số không luôn cùng chiều, nhất là khi giá và nhãn sinh theo hai luật khác nhau.
+
+Chỉ 16 mô tả, địa bàn lấy đều, giá giả định, kho dùng chung và không mô phỏng biến động thị trường. Chưa có nhãn chuyên viên,
+đánh giá trên địa bàn độc lập hoặc điều chỉnh giá. Kết quả chỉ có ý nghĩa trong thiết lập mô phỏng.
+
+21 kiểm tra tự động bao gồm dữ liệu/nhãn, thời gian và cùng báo cáo, metric khi thiếu nhóm/nhãn, nhóm liên tiếp,
+TF-IDF không học holdout, chặn mở test mặc định, hash dữ liệu/mô hình/kết quả, cache không dự đoán lại, API không cần giá/nhãn.
+
+## Báo cáo và đóng gói bản nộp
 
 ```bash
 python -m pip install -r requirements-report.txt
-python scripts/build_progress_report.py
+python scripts/build_final_artifacts.py
 python scripts/package_submission.py
 ```
 
-## Các tập dữ liệu
+Builder chỉ đọc kết quả đóng băng, không gọi mô hình. Báo cáo dùng mẫu `templates/report_format.docx`: Times New Roman 14,
+lề 2,54 cm, khổ Letter, bảng viền đen theo báo cáo tiến độ của nhóm; máy dựng PDF cần có font Times New Roman. Tạo `output/pdf/Group18_Baocao.pdf`, `output/pdf/Group18_Slide.pdf`
+và `output/docx/Group18_Baocao.docx`. Bản PDF giao hiện tại được xuất từ Word theo đúng mẫu; sửa Word trực tiếp thì xuất lại PDF từ Word. Bản tiến độ được giữ nguyên.
+ZIP `dist/Group18_FinalProject.zip` kèm code, notebook, dữ liệu mô phỏng, mô hình và kết quả đã kiểm tra theo allowlist.
+Không đóng gói dữ liệu doanh nghiệp, `AGENTS.md`, `CLAUDE.md`, `tham_khao/`, cache thật, `.env`, `.git/`, `.venv/` hoặc file tạm.
+`data/` và `reports/` vẫn gitignore; bản công bố kết quả được chọn tại `output/results/`.
 
-Phương án mô phỏng được chốt ngày **22/11/2026**. Các tài sản được sinh mới từ tham số tổng hợp và giả định tự đặt.
-Dữ liệu CSV dùng tên cột tiếng Việt tương ứng các trường gốc cần dùng; không tái tạo toàn bộ cột quản trị của dữ liệu doanh nghiệp.
-
-| Bảng | Số dòng | Nội dung |
-|---|---:|---|
-| `tstd.csv` | 700 | Một tài sản mỗi báo cáo, có ngày hiệu lực và cột `Tập` |
-| `kho.csv` | 5.000 | Kho dùng chung; ba tài sản mỗi báo cáo giả, báo cáo cuối có hai |
-| `gui.csv` | 2.800 | 700 hồ sơ, mỗi hồ sơ có STT 0 là TSTĐ và STT 1–3 là các TSSS được chọn |
-
-`gui.SO_BAO_CAO` nối với `tstd["Số báo cáo định giá"]`; `gui.MA_KHO` của STT 1–3 nối với `kho["Mã kho"]`.
-**STT không phải nhãn y.** Với mỗi cặp TSTĐ–ứng viên, y=1 nếu mã ứng viên nằm trong ba lựa chọn của hồ sơ, còn lại y=0.
-
-| Tập | TSTĐ | Thời gian | Cặp dùng cho ML | Nhãn dương |
-|---|---:|---|---:|---:|
-| Train | 400 | T1–T7/2026 | 109.487 | 1.200 |
-| Dev | 100 | T8–T9/2026 | 27.546 | 300 |
-| Test | 200 | T10/2026 | Chưa dựng bảng đánh giá | 600, đã sinh bằng luật cố định |
-
-Test chỉ được sinh và kiểm tra cấu trúc/tính hợp lệ; `build_pairs` hiện chỉ cho phép train/dev. Chưa dự đoán hoặc đo Hit@3/NDCG@3
-trên test. Việc đánh giá cuối cần chốt câu hỏi, cấu hình và tiêu chí trước.
-
-**Phân biệt nguồn tham số:**
-
-- Tham khảo thống kê tổng hợp đất ở HCM: phân vị diện tích, mặt tiền theo nhóm diện tích, tỷ lệ KC=0, phân vị KC dương và ngõ theo KC.
-  Mốc đầy đủ được ghi trong `src/data.py` và `data/gia_lap/manifest.json`; không đọc hoặc sao chép dòng thật khi sinh dữ liệu.
-- Giả định tự đặt: diện tích 20–600 m²; giới hạn đuôi mặt tiền/ngõ bằng 0,5×P5 và 1,5×P95; 10 xã giả, mỗi xã 5 đường, phân bố đều;
-  cùng mục đích đất ở và đơn vị đ/m²; ngày chọn đều trong các cửa sổ; 16 mô tả từ mẫu câu tự viết.
-- Giá hoàn toàn mô phỏng: mức nền 20–65 triệu đ/m² theo xã giả, hệ số KC/ngõ/diện tích và nhiễu log với độ lệch chuẩn 0,08, seed 30.
-  Giá chỉ phục vụ APE; không phải thống kê thị trường hoặc dữ liệu giá doanh nghiệp.
-- Seed các thuộc tính 18–26; nhãn train/dev/test dùng các stream riêng 27/28/29. Không sửa tham số hoặc seed để làm đẹp kết quả.
-
-CSV và manifest lưu tại `data/gia_lap/`, vẫn được gitignore. Người dùng có thể sinh lại toàn bộ từ code. Không có dòng dữ liệu thật,
-tọa độ, số nhà, tên khách hàng hoặc thông tin liên hệ trong bộ dữ liệu này.
-
-### Bộ lọc và đặc trưng
-
-Ứng viên cùng tỉnh/xã/mục đích/đơn vị, ngày hiệu lực nằm trong `[ngày TSTĐ − 365 ngày, ngày TSTĐ]`, khác báo cáo.
-Bộ mặc định dùng mã báo cáo kho và TSTĐ khác tiền tố nên chưa có ca cùng báo cáo; test tự động có ca đưa nhãn cùng báo cáo để
-kiểm tra việc loại bỏ. Trần sau bộ lọc cơ bản là 100% vì nhãn được sinh trong chính tập ứng viên hợp lệ.
-
-Tám đặc trưng trong `FEATURES`: cùng đường, cùng nhóm KC=0/dương, lệch tương đối diện tích/mặt tiền/ngõ, lệch KC tuyệt đối,
-số ngày cũ và TF-IDF cosine mô tả. TF-IDF chỉ fit trên mô tả TSTĐ train, giữ nguyên khi transform dev/test.
-
-Bảng cặp có 14 cột: 8 đặc trưng, nhãn y, hai khóa và ba metadata (`gia_tstd`, `gia_ung_vien`, `ngo_ratio`) cho đánh giá/POC.
-Mô hình chỉ nhận `FEATURES`, không nhận khóa, giá TSTĐ, metadata hoặc điểm sinh nhãn.
-
-### Luật nhãn v1 (ghi nhận trước thí nghiệm ngày 23/11/2026)
-
-| Thành phần điểm cơ sở | Công thức đóng góp |
-|---|---|
-| Cùng đường | `2 × cung_duong` |
-| Cùng nhóm KC | `cung_nhom_kc` |
-| Giống văn bản | `ct_sim` |
-| Giống diện tích | `1 / (1 + dien_tich_lech)` |
-| Giống mặt tiền | `0,5 / (1 + mat_tien_lech)` |
-| Giống độ rộng ngõ | `0,5 / (1 + ngo_lech)` |
-| Gần nhau về KC | `0,5 / (1 + kc_lech / 100)` |
-| Độ mới | `0,25 × (1 − do_cu_ngay / 365)` |
-
-Cộng nhiễu đều trong `[-0,5; 0,5]`, chọn ba điểm cao nhất. Các trọng số là giả định tự đặt, không phải trọng số chuyên gia xác nhận.
-Nhãn được sinh từ chính các đặc trưng quan sát được; kết quả ML thể hiện khả năng học lại luật có nhiễu.
-
-## Kết quả thí nghiệm hiện thời
-
-[Đo — `python -m src.experiment`, 23/11/2026, **100 TSTĐ dev**] Câu hỏi đặt trước: LambdaRank có cải thiện so với luật đơn giản?
-Tiêu chí mô tả: Hit@3 cao hơn luật đơn giản, NDCG@3 không thấp hơn. Protocol được ghi trước khi chạy vào `reports/progress/protocol.json`.
-Chỉ chạy một cấu hình, không tìm kiếm tham số hoặc early stopping.
-
-Cấu hình: LightGBM LambdaRank, 300 cây, learning rate 0,05, 15 lá, min_child_samples=20, seed 8; các dòng cùng báo cáo liền nhau
-và `group` là số ứng viên từng TSTĐ. [Tài liệu LGBMRanker](https://lightgbm.readthedocs.io/en/stable/pythonapi/lightgbm.LGBMRanker.html).
-
-| Phương án | Hit@3 (%) | NDCG@3 | ≥1 trúng (%) | APE trung vị (%) |
-|---|---:|---:|---:|---:|
-| Ngẫu nhiên (seed 8) | 2,0 | 0,021 | 6,0 | 22,1 |
-| Luật đơn giản | 43,3 | 0,469 | 83,0 | 12,2 |
-| Lọc POC + luật đơn giản | 30,3 | 0,335 | 68,0 | 7,3 |
-| LambdaRank (8 đặc trưng) | 57,7 | 0,618 | 98,0 | 8,8 |
-
-- Luật đơn giản ưu tiên cùng đường → giống văn bản → mới hơn; cùng tập ứng viên cơ bản với ngẫu nhiên và LambdaRank.
-- POC ở đây chỉ là lọc cùng nhóm KC và ngõ 0,7–1,5×, sau đó dùng luật đơn giản; không phải toàn bộ hệ thống doanh nghiệp.
-  Trần sau POC là 46,3%, độ phủ đủ ba ứng viên 99%. Chưa chạy POC + LambdaRank.
-- Hit@3 có mẫu số `3 × số TSTĐ`. NDCG@3 giữ mốc lý tưởng của ba nhãn gốc, không chuẩn hóa lại sau khi POC loại mất nhãn.
-  Query bị lọc hết vẫn được tính vào mẫu số.
-- APE dùng trung bình đơn giá ba ứng viên, chưa áp dụng tỷ lệ điều chỉnh. POC tính trên 99 hồ sơ đủ ba ứng viên, các phương án khác
-  trên 100; không so APE mà bỏ qua khác biệt độ phủ. Giá và kết quả đều là mô phỏng.
-- LambdaRank hơn luật đơn giản 14,3 điểm phần trăm Hit@3 trên dev; chưa kiểm định ý nghĩa thống kê hoặc kết luận khả năng thực tế.
-
-Có 12 kiểm tra tự động: tính hợp lệ/tái lập, xuất–đọc CSV, nhãn trùng, nhãn tương lai, cùng báo cáo, giá không đi vào đặc trưng,
-TF-IDF không học từ holdout, chặn dựng bảng test, mẫu số metric khi mất nhóm/nhãn và tính liên tiếp của nhóm LightGBM.
-Môi trường lần chạy được lưu trong `reports/progress/versions.json`.
-
-## Báo cáo tiến độ và bản nộp
-
-Bản nháp tối đa 3 trang: `output/pdf/Group18_ProgressReport.pdf`, gồm bài toán, dữ liệu, kết quả dev với mã nguồn và bước tiếp theo.
 Mã nguồn: [fuongzz/DM-ML-Project](https://github.com/fuongzz/DM-ML-Project).
-**Cần commit/push phiên bản code và notebook mới trước khi nộp liên kết.** Chưa nộp Assignment thay nhóm.
+Kết quả công bố: [output/results](https://github.com/fuongzz/DM-ML-Project/tree/main/output/results).
+**Commit/push code và output mới trước khi nộp để liên kết truy cập được.** Chưa tự đẩy GitHub hoặc nộp Assignment.
 
-`scripts/package_submission.py` tạo `dist/Nhom18.zip` từ danh sách cho phép: code, notebook, thư viện, kiểm tra, PDF, CSV mô phỏng
-và các kết quả dev được chọn. Không đóng gói `AGENTS.md`, `CLAUDE.md`, `tham_khao/`, dữ liệu gốc/cache, bản notebook khảo sát cũ,
-`.git/`, `.venv/`, `.env`, mô hình hay các file tạm. `.gitignore` chỉ kiểm soát Git, không tự lọc file khi nén ZIP.
+## Tài liệu phương pháp
 
-## Bước tiếp theo cho phần ML
-
-Giải thích LambdaRank và group; phân tích lỗi theo TSTĐ; thử bỏ văn bản trên dev; đo tác động của lọc POC. Sau đó chốt cấu hình
-và tiêu chí trước khi đánh giá test T10 một lần, hoàn thiện báo cáo cuối kì và slide. Không dùng kết quả test để sửa luật sinh dữ liệu.
+- [Burges (2010), From RankNet to LambdaRank to LambdaMART](https://www.microsoft.com/en-us/research/publication/from-ranknet-to-lambdarank-to-lambdamart-an-overview/)
+- [LightGBM LGBMRanker](https://lightgbm.readthedocs.io/en/stable/pythonapi/lightgbm.LGBMRanker.html)
+- [scikit-learn TF-IDF](https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html)

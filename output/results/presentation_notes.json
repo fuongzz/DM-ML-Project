@@ -1,0 +1,65 @@
+{
+  "total_seconds": 600,
+  "slides": [
+    {
+      "slide": 1,
+      "seconds": 30,
+      "speaker_cue": "Giới thiệu bài toán và nói rõ toàn bộ thí nghiệm dùng dữ liệu mô phỏng."
+    },
+    {
+      "slide": 2,
+      "seconds": 55,
+      "speaker_cue": "Giải thích TSTĐ, kho, TSSS; ví dụ cùng đường chưa chắc gần kích thước. Phân biệt đề xuất tài sản và kết luận giá."
+    },
+    {
+      "slide": 3,
+      "seconds": 50,
+      "speaker_cue": "Nêu ba bảng và STT khác nhãn y. Chỉ tham khảo phân vị tổng hợp; nhãn do luật cộng nhiễu tạo ra, không phải chuyên viên thật."
+    },
+    {
+      "slide": 4,
+      "seconds": 55,
+      "speaker_cue": "Train để học, dev để phân tích, test để đo cuối. Kho dùng chung nhưng lọc ngày cho từng hồ sơ, không chia ngẫu nhiên dòng."
+    },
+    {
+      "slide": 5,
+      "seconds": 55,
+      "speaker_cue": "Giải thích đặc trưng là đầu vào số. TF-IDF chuyển từ thành vector, cosine so hướng; không phải mô hình hiểu ngữ nghĩa."
+    },
+    {
+      "slide": 6,
+      "seconds": 55,
+      "speaker_cue": "Giải thích cây sửa sai dần, học so sánh trong cùng hồ sơ. Không tuning hoặc train lại với dev. Dữ liệu mất cân bằng được xét qua bài toán nhóm."
+    },
+    {
+      "slide": 7,
+      "seconds": 55,
+      "speaker_cue": "Nói rõ Hit định nghĩa recall trên ba nhãn, NDCG ưu tiên hạng đầu. POC cùng nhóm KC và ngõ 0,7–1,5 lần; APE là phụ, giá thô giả định."
+    },
+    {
+      "slide": 8,
+      "seconds": 65,
+      "speaker_cue": "Đọc mô hình chính và luật trước; tăng 13,5 điểm phần trăm. Không cần đọc cả sáu dòng. Tất cả phương án đủ ba ứng viên trên test."
+    },
+    {
+      "slide": 9,
+      "seconds": 55,
+      "speaker_cue": "Nhấn mạnh đủ ứng viên khác với còn đáp án. 8 so 7 là ablation; không suy rộng hiệu quả mô tả thật từ 16 mẫu câu."
+    },
+    {
+      "slide": 10,
+      "seconds": 55,
+      "speaker_cue": "Khoảng này có điều kiện theo kho cố định, không là bảo đảm thực tế. Kể ví dụ trúng cả ba nhưng APE42,2%. Không tuyên bố độ chính xác định giá."
+    },
+    {
+      "slide": 11,
+      "seconds": 40,
+      "speaker_cue": "Demo dòng lệnh hoặc bảng notebook đã chạy. Có thể chỉ ra điểm và đặc trưng, không chạy lại test tại buổi trình bày."
+    },
+    {
+      "slide": 12,
+      "seconds": 30,
+      "speaker_cue": "Kết luận một thông điệp: mô hình giúp khớp lựa chọn mô phỏng, cần dữ liệu và chuyên viên thật trước ứng dụng. Mời câu hỏi."
+    }
+  ]
+}

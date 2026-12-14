@@ -1,0 +1,82 @@
+{
+  "version": "final-v1",
+  "frozen_at": "2026-12-13T22:07:23.969536+07:00",
+  "test_opened_at_freeze": false,
+  "data_sha256": {
+    "tstd.csv": "b624d424af2a6a17e8f9d666dc841b01edef840f40a1aea8f0ea17486b720d5b",
+    "kho.csv": "88184b4da4f691a43134a4791b10b04aaf4b2ed16344f4132a49ba3df90fd98b",
+    "gui.csv": "8a6ab81c71cd03be13a4a322725c9de98444354c00912c35775e6c07444a3ce8"
+  },
+  "code_sha256": {
+    "data.py": "338c07d1797c2db85a7e43286db2d494d1ee0bf55569502ea01bb1fd2939a2ec",
+    "experiment.py": "70d763847ed754672e825ec5deca7a362f5b564733de9c036b5a4776fe8aeb47",
+    "final_experiment.py": "bb4956734aec10c5dac65407e323df28bd59989ed85f1d6aa826b4962f8d5ede"
+  },
+  "model_sha256": {
+    "model8": "ec3575522d1c227d5a87fcff44c53173797659a7be208d70ed42949d1c563342",
+    "model7": "f55323596a55153e14734420bbe8bbfc07fcdc3315b1475d5ba2a60fa7f47162",
+    "vectorizer": "f5de9e30ba72c15ba6212cc47c6d969612bfcc5ca398c198c156b7f71c3bd62a"
+  },
+  "training_split": "train (400 TSTĐ), không refit train+dev",
+  "evaluation_split": "test (200 TSTĐ T10/2026)",
+  "main_method": "LambdaRank (8 đặc trưng)",
+  "methods": [
+    "Ngẫu nhiên (seed 8)",
+    "Luật đơn giản",
+    "Lọc POC + luật đơn giản",
+    "LambdaRank (7 đặc trưng, bỏ văn bản)",
+    "Lọc POC + LambdaRank (8 đặc trưng)",
+    "LambdaRank (8 đặc trưng)"
+  ],
+  "params": {
+    "objective": "lambdarank",
+    "n_estimators": 300,
+    "learning_rate": 0.05,
+    "num_leaves": 15,
+    "min_child_samples": 20,
+    "random_state": 8,
+    "n_jobs": 2,
+    "verbosity": -1,
+    "deterministic": true,
+    "force_col_wise": true
+  },
+  "features": [
+    "cung_duong",
+    "cung_nhom_kc",
+    "dien_tich_lech",
+    "mat_tien_lech",
+    "ngo_lech",
+    "kc_lech",
+    "do_cu_ngay",
+    "ct_sim"
+  ],
+  "ablation_features": [
+    "cung_duong",
+    "cung_nhom_kc",
+    "dien_tich_lech",
+    "mat_tien_lech",
+    "ngo_lech",
+    "kc_lech",
+    "do_cu_ngay"
+  ],
+  "data_and_label_rule": "simulation-v1, không sửa seed/luật",
+  "question": "Mô hình 8 đặc trưng có vượt luật đơn giản trên thời gian giữ riêng?",
+  "hypothesis": "LambdaRank 8 đặc trưng có Hit@3/NDCG@3 tốt hơn luật đơn giản",
+  "success_criteria": {
+    "Hit@3_delta_vs_simple_min_pp": 5.0,
+    "NDCG@3_not_lower_than_simple": true,
+    "coverage_main_min_%": 99.0
+  },
+  "secondary_questions": [
+    "Tác động bỏ văn bản",
+    "Tác động chỉ thay bộ lọc bằng POC"
+  ],
+  "bootstrap": {
+    "unit": "TSTĐ ghép cặp",
+    "samples": 2000,
+    "seed": 20261213,
+    "note": "Kho cố định dùng chung; CI không chứng minh khái quát ra dữ liệu thật"
+  },
+  "test_policy": "Một lượt dự đoán/đánh giá, các lần gọi sau chỉ đọc cache. Không điều chỉnh theo test.",
+  "limitations": "Nhãn do luật trên cùng đặc trưng tạo ra; giá mô phỏng; không phải chất lượng nghiệp vụ thực tế"
+}

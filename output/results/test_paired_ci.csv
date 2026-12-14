@@ -1,0 +1,7 @@
+phuong_an_A,phuong_an_B,metric,chenh_lech_A_tru_B,ci95_thap,ci95_cao,n_query,bootstrap,seed
+LambdaRank (8 đặc trưng),Luật đơn giản,hit3,13.5,10.166666666666668,17.0,200,2000,20261213
+LambdaRank (8 đặc trưng),Luật đơn giản,ndcg3,0.13494434585596715,0.10085969511039096,0.16810246077093333,200,2000,20261213
+LambdaRank (8 đặc trưng),"LambdaRank (7 đặc trưng, bỏ văn bản)",hit3,22.833333333333336,17.666666666666664,28.000000000000004,200,2000,20261213
+LambdaRank (8 đặc trưng),"LambdaRank (7 đặc trưng, bỏ văn bản)",ndcg3,0.24703918089034133,0.1946371331161947,0.3001959044517067,200,2000,20261213
+LambdaRank (8 đặc trưng),Lọc POC + LambdaRank (8 đặc trưng),hit3,17.333333333333332,13.166666666666666,21.5,200,2000,20261213
+LambdaRank (8 đặc trưng),Lọc POC + LambdaRank (8 đặc trưng),ndcg3,0.15999999999999998,0.11806934469052272,0.2031581149149662,200,2000,20261213

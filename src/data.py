@@ -221,9 +221,11 @@ def validate_data(tstd, kho, gui):
         uv_nhieu_nhat=("so_uv", "max"))
 
 
-def build_pairs(tstd, kho, gui, vectorizer, split):
-    if split not in ("train", "dev"):
+def build_pairs(tstd, kho, gui, vectorizer, split, *, allow_final_test=False):
+    if split == "test" and not allow_final_test:
         raise ValueError("Tiến độ chỉ dựng bảng train/dev; test dành cho đánh giá cuối")
+    if split not in WINDOWS:
+        raise ValueError(f"Tập không hợp lệ: {split}")
     answers = gui.loc[gui.STT.gt(0)].groupby("SO_BAO_CAO").MA_KHO.agg(set)
     frames = []
     for _, q in tstd.loc[tstd.tap.eq(split)].iterrows():

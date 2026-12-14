@@ -1,0 +1,12 @@
+{
+  "opened_at": "2026-12-13T22:08:04.951050+07:00",
+  "protocol_sha256": "ce9aa0d0b05b8bd97360213a925c4f75afa7c8bac4b7d4d7f6174b10f9130c65",
+  "methods": [
+    "Ngẫu nhiên (seed 8)",
+    "Luật đơn giản",
+    "Lọc POC + luật đơn giản",
+    "LambdaRank (7 đặc trưng, bỏ văn bản)",
+    "Lọc POC + LambdaRank (8 đặc trưng)",
+    "LambdaRank (8 đặc trưng)"
+  ]
+}

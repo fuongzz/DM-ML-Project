@@ -1,0 +1,15 @@
+{
+  "completed_at": "2026-12-13T22:08:06.201994+07:00",
+  "test_evaluated": true,
+  "n_test_queries": 200,
+  "criteria_achieved": true,
+  "Hit@3_delta_vs_simple_pp": 13.499999999999993,
+  "result_sha256": {
+    "test_results.csv": "e4ecc85739a96a209a204873b4b4bbc40182515c16c19dfbab2dbe28f3667ebf",
+    "test_per_query.csv": "cace61b6ad26b5525192d6bc6fa160317e872e866fa9d97319842951e3955eaa",
+    "test_top3.csv": "82ecda0840fc08d6a934b95c96f0458d1736f45f844193998857b795d043aa50",
+    "test_paired_ci.csv": "821d33948e2c1e29335d3938995d81ecbc1257bda3c6ea8b841dc44722d3d1b0",
+    "case_studies.csv": "c548d570b1a9395697162b1849b672bfed6bd8d945057e85ddc7e1e91655378f"
+  },
+  "note": "Các lần chạy sau đọc kết quả lưu; không huấn luyện/chọn lại cấu hình theo test"
+}
