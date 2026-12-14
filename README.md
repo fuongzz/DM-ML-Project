@@ -58,10 +58,6 @@ nhóm bắt đầu triển khai; phạm vi ban đầu mô phỏng bối cảnh H
 Chỉ số chính là **Hit@3**, bổ sung **NDCG@3**, trần sau lọc và độ phủ ứng viên để giải thích kết quả. Nhóm ghi nhận rõ nguồn
 dữ liệu và các hạn chế; kết luận chỉ giới hạn trong thiết lập mô phỏng.
 
-Nếu thời gian chỉ có 4 tuần, nhóm gộp các bước chuẩn bị và khám phá dữ liệu, giữ một cấu hình LambdaRank và ưu tiên hoàn thành
-quy trình cùng các mốc so sánh. Nếu có 7–8 tuần, thời gian bổ sung dành cho xử lý phát sinh, phân tích kết quả và luyện trình bày.
-Mốc báo cáo tiến độ sẽ được điều chỉnh theo hạn nộp thực tế của giảng viên, sử dụng các kết quả đã hoàn thành tại thời điểm nộp.
-
 ## Trạng thái hoàn thiện
 
 **Hoàn thiện thí nghiệm cuối ngày 13/12/2026.** Bộ sinh v1 và luật nhãn giữ nguyên; đã bổ sung ablation bỏ văn bản,
@@ -209,24 +205,9 @@ Chỉ 16 mô tả, địa bàn lấy đều, giá giả định, kho dùng chung
 21 kiểm tra tự động bao gồm dữ liệu/nhãn, thời gian và cùng báo cáo, metric khi thiếu nhóm/nhãn, nhóm liên tiếp,
 TF-IDF không học holdout, chặn mở test mặc định, hash dữ liệu/mô hình/kết quả, cache không dự đoán lại, API không cần giá/nhãn.
 
-## Báo cáo và đóng gói bản nộp
-
-```bash
-python -m pip install -r requirements-report.txt
-python scripts/build_final_artifacts.py
-python scripts/package_submission.py
-```
-
-Builder chỉ đọc kết quả đóng băng, không gọi mô hình. Báo cáo dùng mẫu `templates/report_format.docx`: Times New Roman 14,
-lề 2,54 cm, khổ Letter, bảng viền đen theo báo cáo tiến độ của nhóm; máy dựng PDF cần có font Times New Roman. Tạo `output/pdf/Group18_Baocao.pdf`, `output/pdf/Group18_Slide.pdf`
-và `output/docx/Group18_Baocao.docx`. Bản PDF giao hiện tại được xuất từ Word theo đúng mẫu; sửa Word trực tiếp thì xuất lại PDF từ Word. Bản tiến độ được giữ nguyên.
-ZIP `dist/Group18_FinalProject.zip` kèm code, notebook, dữ liệu mô phỏng, mô hình và kết quả đã kiểm tra theo allowlist.
-Không đóng gói dữ liệu doanh nghiệp, `AGENTS.md`, `CLAUDE.md`, `tham_khao/`, cache thật, `.env`, `.git/`, `.venv/` hoặc file tạm.
-`data/` và `reports/` vẫn gitignore; bản công bố kết quả được chọn tại `output/results/`.
 
 Mã nguồn: [fuongzz/DM-ML-Project](https://github.com/fuongzz/DM-ML-Project).
 Kết quả công bố: [output/results](https://github.com/fuongzz/DM-ML-Project/tree/main/output/results).
-**Commit/push code và output mới trước khi nộp để liên kết truy cập được.** Chưa tự đẩy GitHub hoặc nộp Assignment.
 
 ## Tài liệu phương pháp
 

@@ -15,6 +15,10 @@ reports/*
 /CLAUDE.md
 /tham_khao/
 
+# Mẫu và script hỗ trợ — chỉ giữ trên máy
+/templates/
+/scripts/
+
 # Bí mật
 .env
 .env.*
@@ -32,3 +36,5 @@ dist/
 
 # Ảnh render và file tạm khi dựng báo cáo
 /tmp/
+
+
